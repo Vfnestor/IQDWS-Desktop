@@ -1,16 +1,9 @@
-:root { color-scheme: light; font-family: Tahoma, "Segoe UI", sans-serif; color: #172033; background: #f3f5f8; }
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 760px; min-height: 100vh; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 22px 34px; color: #fff; background: #14243a; }
-header span { color: #c7d2e1; font-size: 13px; }
-main { max-width: 1080px; margin: 54px auto; padding: 0 24px; }
-.panel { padding: 34px; border: 1px solid #dce2ea; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgb(23 32 51 / 5%); }
-.eyebrow { color: #526782; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
-h1 { margin: 12px 0; font-size: 27px; }
-p { line-height: 1.9; }
-.runtime { margin-top: 24px; padding: 13px 16px; border-radius: 8px; background: #f1f5f9; direction: ltr; text-align: left; }
-.health-row { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
-button { border: 0; border-radius: 8px; padding: 12px 18px; color: #fff; background: #1d4e89; font: inherit; cursor: pointer; }
-button:disabled { opacity: .55; cursor: wait; }
-#health-status { font-size: 14px; }
-[data-state="success"] { color: #167245; } [data-state="error"] { color: #b42318; } [data-state="pending"] { color: #526782; }
+
+.auth-panel { max-width: 720px; }
+.auth-form { display: grid; gap: 14px; max-width: 460px; margin-top: 24px; }
+.auth-form label { display: grid; gap: 7px; font-weight: 700; }
+.auth-form input { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #172033; font: inherit; }
+.auth-form input:focus { outline: 2px solid #1d4e89; outline-offset: 1px; }
+.auth-form button { justify-self: start; min-width: 120px; }
+.auth-message { margin: 4px 0 0; color: #526782; }
+.auth-message.error { color: #b42318; }
