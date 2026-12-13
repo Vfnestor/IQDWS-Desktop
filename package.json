@@ -1,11 +1,32 @@
 {
-  "name":"iqdws-desktop","version":"0.1.0","private":true,
-  "description":"IQDWS primary Windows desktop application","main":"src/main.cjs",
-  "scripts":{"start":"electron .","dist:win":"electron-builder --win nsis"},
-  "devDependencies":{"electron":"^34.0.0","electron-builder":"^25.1.8"},
-  "build":{"appId":"ir.iqdws.desktop","productName":"IQDWS Desktop","directories":{"output":"release"},
-    "files":["src/**/*","package.json"],
-    "win":{"target":["nsis"],"artifactName":"IQDWS-Desktop-Setup-${version}.${ext}"},
-    "nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,
-      "createDesktopShortcut":true,"createStartMenuShortcut":true}}
+  "name": "iqdws-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "description": "IQDWS primary Windows desktop application",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ir.iqdws.desktop",
+    "productName": "IQDWS Desktop",
+    "directories": { "output": "release" },
+    "files": ["src/**/*", "package.json"],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "IQDWS-Desktop-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
 }
