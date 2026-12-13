@@ -84,6 +84,14 @@ ipcMain.handle('iqdws:auth-restore', async (event) => {
     return await acceptTokens(tokens);
   } catch (error) { await clearStoredSession(); return { ok: false, code: error.code || 'SESSION_EXPIRED' }; }
 });
+ipcMain.handle('iqdws:auth-change-password', async (event, credentials) => {
+  assertTrustedMainFrame(event);
+  try {
+    if (!accessToken) throw Object.assign(new Error('SESSION_EXPIRED'), { code: 'SESSION_EXPIRED' });
+    const result = await apiRequest('api/v1/auth/change-password', { method: 'POST', body: credentials, token: accessToken });
+    return { ok: true, user: result.user };
+  } catch (error) { return { ok: false, code: error.code || 'AUTH_UNAVAILABLE' }; }
+});
 ipcMain.handle('iqdws:auth-logout', async (event) => {
   assertTrustedMainFrame(event);
   try { if (accessToken) await apiRequest('api/v1/auth/logout', { method: 'POST', token: accessToken }); }
