@@ -1,5 +1,6 @@
 'use strict';
-const {app,BrowserWindow,ipcMain,session,safeStorage}=require('electron');const path=require('node:path'),fs=require('node:fs/promises');const {fileURLToPath}=require('node:url');
+const {app,BrowserWindow,ipcMain,session,safeStorage}=require('electron');
+const path=require('node:path'),fs=require('node:fs/promises');const {fileURLToPath}=require('node:url');
 const RENDERER_FILE=path.resolve(__dirname,'renderer','index.html'),SESSION_FILE=path.join(app.getPath('userData'),'auth-session.bin');let accessToken=null;
 function trusted(e){try{if(!e.senderFrame||e.senderFrame!==e.sender.mainFrame)return false;const p=path.resolve(fileURLToPath(e.senderFrame.url));return process.platform==='win32'?p.toLowerCase()===RENDERER_FILE.toLowerCase():p===RENDERER_FILE;}catch{return false;}}
 function assertTrusted(e){if(!trusted(e))throw new Error('UNTRUSTED_IPC_SENDER');}
@@ -26,6 +27,12 @@ handle('iqdws:ncr-list',async q=>{const p=new URLSearchParams();for(const k of [
 handle('iqdws:ncr-open',async(id,x)=>({ok:true,data:await api(`api/v1/defects/${encodeURIComponent(id)}/ncr`,{method:'POST',body:x,token:token()})}));
 handle('iqdws:ncr-update8d',async(id,x)=>({ok:true,data:await api(`api/v1/defects/ncr/${encodeURIComponent(id)}/8d`,{method:'PATCH',body:x,token:token()})}));
 handle('iqdws:ncr-audit',async(id,q)=>{const p=new URLSearchParams();if(q?.limit)p.set('limit',String(q.limit));return{ok:true,data:await api(`api/v1/defects/ncr/${encodeURIComponent(id)}/audit?${p}`,{token:token()})};});
+handle('iqdws:suppliers-list',async q=>{const p=new URLSearchParams();for(const k of ['organizationId','status','limit'])if(q?.[k])p.set(k,String(q[k]));return{ok:true,data:await api(`api/v1/suppliers?${p}`,{token:token()})};});
+handle('iqdws:supplier-audits-list',async q=>{const p=new URLSearchParams();for(const k of ['siteId','supplierId','limit'])if(q?.[k])p.set(k,String(q[k]));return{ok:true,data:await api(`api/v1/suppliers/audits?${p}`,{token:token()})};});
+handle('iqdws:supplier-audits-create',async x=>({ok:true,data:await api('api/v1/suppliers/audits',{method:'POST',body:x,token:token()})}));
+handle('iqdws:supplier-audits-update',async(id,x)=>({ok:true,data:await api(`api/v1/suppliers/audits/${encodeURIComponent(id)}`,{method:'PATCH',body:x,token:token()})}));
+handle('iqdws:supplier-audits-approve',async(id,x)=>({ok:true,data:await api(`api/v1/suppliers/audits/${encodeURIComponent(id)}/approve`,{method:'POST',body:x,token:token()})}));
+handle('iqdws:supplier-audits-history',async(id,q)=>{const p=new URLSearchParams();if(q?.limit)p.set('limit',String(q.limit));return{ok:true,data:await api(`api/v1/suppliers/audits/${encodeURIComponent(id)}/history?${p}`,{token:token()})};});
 function guards(c){c.setWindowOpenHandler(()=>({action:'deny'}));c.on('will-navigate',(e,u)=>{try{const p=path.resolve(fileURLToPath(u)),ok=process.platform==='win32'?p.toLowerCase()===RENDERER_FILE.toLowerCase():p===RENDERER_FILE;if(!ok)e.preventDefault();}catch{e.preventDefault();}});c.on('will-attach-webview',e=>e.preventDefault());}
 function windowMain(){const w=new BrowserWindow({width:1440,height:900,minWidth:1050,minHeight:700,show:false,autoHideMenuBar:true,backgroundColor:'#f3f5f8',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,devTools:!app.isPackaged}});w.once('ready-to-show',()=>w.show());w.loadFile(RENDERER_FILE);}
 app.whenReady().then(()=>{session.defaultSession.setPermissionRequestHandler((_c,_p,cb)=>cb(false));session.defaultSession.setPermissionCheckHandler(()=>false);app.on('web-contents-created',(_e,c)=>guards(c));windowMain();app.on('activate',()=>{if(!BrowserWindow.getAllWindows().length)windowMain();});}).catch(e=>{console.error('IQDWS startup failed:',e.message);app.quit();});
