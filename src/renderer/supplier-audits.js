@@ -7,13 +7,13 @@ const field=(p,label,type='text')=>{const l=$('label',label),i=$('input');i.type
 const area=(p,label)=>{const l=$('label',label),i=$('textarea');i.rows=3;l.append(i);p.append(l);return i;};
 function mount(){
  const nav=document.querySelector('.nav'),view=document.querySelector('#view');
- if(!nav||!view||nav.querySelector('[data-supplier-audits]'))return false;
- const b=btn('تأمین‌کنندگان و ممیزی',page);b.dataset.supplierAudits='1';nav.append(b);return true;
+ if(!nav||!view||nav.querySelector('[data-supplier-audits]'))return;
+ const b=btn('تأمین‌کنندگان و ممیزی',page);b.dataset.supplierAudits='1';nav.append(b);
 }
 async function page(){
  const v=document.querySelector('#view');if(!v)return;v.replaceChildren($('h2','تأمین‌کنندگان و ممیزی'));
  const top=$('section',undefined,'panel form');const site=field(top,'شناسه سایت');site.value=document.querySelector('.scope input')?.value||'';
- const supplier=field(top,'شناسه تأمین‌کننده');const load=btn('بارگذاری',()=>loadData(v,site.value,supplier.value));top.append(load);v.append(top);
+ const supplier=field(top,'شناسه تأمین‌کننده');top.append(btn('بارگذاری',()=>loadData(v,site.value,supplier.value)));v.append(top);
  const create=$('form',undefined,'panel form');create.append($('h3','ثبت ممیزی جدید'));
  const sid=field(create,'شناسه تأمین‌کننده'),siteId=field(create,'شناسه سایت'),type=field(create,'نوع ممیزی'),scope=area(create,'دامنه ممیزی'),date=field(create,'تاریخ برنامه‌ریزی','date');
  type.value='process';const submit=$('button','ایجاد ممیزی');submit.type='submit';create.append(submit);
@@ -33,5 +33,9 @@ async function loadData(v,siteId,supplierId){
  }
  v.append(box);
 }
-const timer=setInterval(()=>{if(mount())clearInterval(timer);},250);
+// The shell rebuilds its navigation on login/logout. Observe DOM replacement rather
+// than stopping after the first successful mount.
+const observer=new MutationObserver(()=>mount());
+observer.observe(document.documentElement,{childList:true,subtree:true});
+mount();
 })();
