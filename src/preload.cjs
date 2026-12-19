@@ -1,7 +1,33 @@
 'use strict';
-const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('iqdwsDesktop',Object.freeze({
-getRuntime:()=>ipcRenderer.invoke('iqdws:get-runtime'),login:x=>ipcRenderer.invoke('iqdws:auth-login',x),restoreSession:()=>ipcRenderer.invoke('iqdws:auth-restore'),changePassword:x=>ipcRenderer.invoke('iqdws:auth-change-password',x),logout:()=>ipcRenderer.invoke('iqdws:auth-logout'),getDashboard:x=>ipcRenderer.invoke('iqdws:dashboard-get',x),
-listDefects:x=>ipcRenderer.invoke('iqdws:defects-list',x),createDefect:x=>ipcRenderer.invoke('iqdws:defects-create',x),containment:(id,x)=>ipcRenderer.invoke('iqdws:defects-containment',id,x),closeDefect:(id,x)=>ipcRenderer.invoke('iqdws:defects-close',id,x),listNcr:x=>ipcRenderer.invoke('iqdws:ncr-list',x),openNcr:(id,x)=>ipcRenderer.invoke('iqdws:ncr-open',id,x),update8D:(id,x)=>ipcRenderer.invoke('iqdws:ncr-update8d',id,x),getNcrAudit:(id,x)=>ipcRenderer.invoke('iqdws:ncr-audit',id,x),
-listSuppliers:x=>ipcRenderer.invoke('iqdws:suppliers-list',x),listSupplierAudits:x=>ipcRenderer.invoke('iqdws:supplier-audits-list',x),createSupplierAudit:x=>ipcRenderer.invoke('iqdws:supplier-audits-create',x),updateSupplierAudit:(id,x)=>ipcRenderer.invoke('iqdws:supplier-audits-update',id,x),approveSupplierAudit:(id,x)=>ipcRenderer.invoke('iqdws:supplier-audits-approve',id,x),getSupplierAuditHistory:(id,x)=>ipcRenderer.invoke('iqdws:supplier-audits-history',id,x)
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('iqdwsDesktop', Object.freeze({
+  getRuntime: () => ipcRenderer.invoke('iqdws:get-runtime'),
+  login: input => ipcRenderer.invoke('iqdws:auth-login', input),
+  restoreSession: () => ipcRenderer.invoke('iqdws:auth-restore'),
+  changePassword: input => ipcRenderer.invoke('iqdws:auth-change-password', input),
+  logout: () => ipcRenderer.invoke('iqdws:auth-logout'),
+  getDashboard: query => ipcRenderer.invoke('iqdws:dashboard-get', query),
+
+  listDefects: query => ipcRenderer.invoke('iqdws:defects-list', query),
+  createDefect: input => ipcRenderer.invoke('iqdws:defects-create', input),
+  containment: (id, input) => ipcRenderer.invoke('iqdws:defects-containment', id, input),
+  closeDefect: (id, input) => ipcRenderer.invoke('iqdws:defects-close', id, input),
+  listNcr: query => ipcRenderer.invoke('iqdws:ncr-list', query),
+  openNcr: (id, input) => ipcRenderer.invoke('iqdws:ncr-open', id, input),
+  update8D: (id, input) => ipcRenderer.invoke('iqdws:ncr-update8d', id, input),
+  getNcrAudit: (id, query) => ipcRenderer.invoke('iqdws:ncr-audit', id, query),
+
+  listSuppliers: query => ipcRenderer.invoke('iqdws:suppliers-list', query),
+  listSupplierAudits: query => ipcRenderer.invoke('iqdws:supplier-audits-list', query),
+  createSupplierAudit: input => ipcRenderer.invoke('iqdws:supplier-audits-create', input),
+  updateSupplierAudit: (id, input) => ipcRenderer.invoke('iqdws:supplier-audits-update', id, input),
+  approveSupplierAudit: (id, input) => ipcRenderer.invoke('iqdws:supplier-audits-approve', id, input),
+  getSupplierAuditHistory: (id, query) => ipcRenderer.invoke('iqdws:supplier-audits-history', id, query),
+
+  listFmea: query => ipcRenderer.invoke('iqdws:fmea-list', query),
+  createFmea: input => ipcRenderer.invoke('iqdws:fmea-create', input),
+  updateFmea: (id, input) => ipcRenderer.invoke('iqdws:fmea-update', id, input),
+  approveFmea: (id, input) => ipcRenderer.invoke('iqdws:fmea-approve', id, input),
+  getFmeaHistory: id => ipcRenderer.invoke('iqdws:fmea-history', id)
 }));
