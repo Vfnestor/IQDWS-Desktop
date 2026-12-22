@@ -32,21 +32,37 @@ async function refresh(view, siteId) {
   if (!projects.ok || !ppaps.ok || !ecrs.ok) { notify(box, `خطا در دریافت اطلاعات: ${projects.code || ppaps.code || ecrs.code}`, true); view.append(box); return; }
   for (const project of projects.data.items || []) {
     const row = el('article', undefined, 'row'); row.append(el('strong', `${project.number} · ${project.title} · ${project.productCode}`), el('p', `وضعیت: ${project.status} | نسخه: ${project.version}`));
-    for (const gate of project.gates || []) { const line = el('div', undefined, 'inline'); line.append(el('span', `${gate.code}: ${gate.status}`)); if (gate.status !== 'passed') line.append(btn('ارسال برای تأیید Gate', async () => { const evidence = prompt('مرجع شواهد Gate (اختیاری)') || ''; const result = await api.reviewApqpGate(project._id, { expectedVersion: project.version, code: gate.code, decision: 'passed', evidence }); if (!result.ok) return notify(row, `تأیید Gate ناموفق: ${result.code}`, true); await refresh(view, siteId); })); row.append(line); }
+    for (const gate of project.gates || []) { const line = el('div', undefined, 'inline'); line.append(el('span', `${gate.code}: ${gate.status}`)); if (gate.status !== 'passed') line.append(btn('ارسال برای تأیید Gate', async () => { const evidence = (prompt('مرجع شواهد Gate (الزامی)') || '').trim(); if (!evidence) return notify(row, 'ثبت شواهد برای عبور Gate الزامی است.', true); const result = await api.reviewApqpGate(project._id, { expectedVersion: project.version, code: gate.code, decision: 'passed', evidence }); if (!result.ok) return notify(row, `تأیید Gate ناموفق: ${result.code}`, true); await refresh(view, siteId); })); row.append(line); }
+    row.append(btn('تاریخچه پروژه', () => showHistory(row, 'projects', project._id)));
     box.append(row);
   }
   box.append(el('h3', 'پرونده‌های PPAP'));
   for (const item of ppaps.data.items || []) { const row = el('article', undefined, 'row'); row.append(el('strong', `${item.number} · ${item.productCode} · سطح ${item.level}`), el('span', `وضعیت: ${item.status}`));
+    for (const document of item.documents || []) { const drow = el('div', undefined, 'inline'); drow.append(el('span', `${document.code}: ${document.verified ? 'تأییدشده' : 'در انتظار تأیید'}`)); if (item.status === 'draft' && !document.verified) drow.append(btn('تأیید مدرک', async () => { const comment = prompt('توضیح تأیید مدرک (اختیاری)') || ''; const result = await api.verifyPpapDocument(item._id, { expectedVersion: item.version, code: document.code, verified: true, comment }); if (!result.ok) return notify(row, `تأیید مدرک ناموفق: ${result.code}`, true); await refresh(view, siteId); })); row.append(drow); }
     if (item.status === 'draft') row.append(btn('ارسال PPAP برای بررسی', async () => { const result = await api.submitPpap(item._id, { expectedVersion: item.version }); if (!result.ok) return notify(row, `ارسال ناموفق: ${result.code}`, true); await refresh(view, siteId); }));
+    row.append(btn('تاریخچه PPAP', () => showHistory(row, 'ppap', item._id)));
     if (['submitted', 'under_review'].includes(item.status)) row.append(btn('تأیید PPAP', () => reviewPpap(view, siteId, item, 'approved')), btn('رد PPAP', () => reviewPpap(view, siteId, item, 'rejected')), btn('تأیید موقت', () => reviewPpap(view, siteId, item, 'interim'))); box.append(row);
   }
   box.append(el('h3', 'درخواست‌های تغییر مهندسی'));
   for (const item of ecrs.data.items || []) { const row = el('article', undefined, 'row'); row.append(el('strong', `${item.number} · ${item.title}`), el('p', `${item.changeType} · ${item.status}`), el('small', item.impact));
     if (item.status === 'draft') row.append(btn('ارسال ECR برای بررسی', async () => { const result = await api.submitEcr(item._id, { expectedVersion: item.version }); if (!result.ok) return notify(row, `ارسال ناموفق: ${result.code}`, true); await refresh(view, siteId); }));
-    if (['submitted', 'in_review'].includes(item.status)) row.append(btn('تأیید تغییر', () => decideEcr(view, siteId, item, 'approved')), btn('رد تغییر', () => decideEcr(view, siteId, item, 'rejected'))); box.append(row);
+    if (['submitted', 'in_review'].includes(item.status)) row.append(btn('تأیید تغییر', () => decideEcr(view, siteId, item, 'approved')), btn('رد تغییر', () => decideEcr(view, siteId, item, 'rejected')));
+    if (item.status === 'approved') row.append(btn('ثبت اجرای تغییر', async () => { const evidence = (prompt('شواهد اجرای تغییر (الزامی)') || '').trim(); if (!evidence) return notify(row, 'شواهد اجرای تغییر الزامی است.', true); const result = await api.implementEcr(item._id, { expectedVersion: item.version, evidence }); if (!result.ok) return notify(row, `ثبت اجرا ناموفق: ${result.code}`, true); await refresh(view, siteId); }));
+    if (item.status === 'implemented') row.append(btn('تأیید اثربخشی', async () => { const evidence = (prompt('شواهد تأیید اثربخشی (الزامی)') || '').trim(); if (!evidence) return notify(row, 'شواهد تأیید اثربخشی الزامی است.', true); const result = await api.verifyEcr(item._id, { expectedVersion: item.version, evidence }); if (!result.ok) return notify(row, `تأیید اثربخشی ناموفق: ${result.code}`, true); await refresh(view, siteId); }));
+    row.append(btn('تاریخچه ECR', () => showHistory(row, 'ecr', item._id))); box.append(row);
   }
   view.append(box);
 }
+
+async function showHistory(parent, type, id) {
+  const old = parent.querySelector('.history-panel'); if (old) { old.remove(); return; }
+  const panel = el('section', undefined, 'panel history-panel'); panel.append(el('strong', 'تاریخچه تغییرات'));
+  const result = await api.getApqpHistory(type, id);
+  if (!result.ok) notify(panel, `دریافت تاریخچه ناموفق: ${result.code}`, true);
+  else for (const event of result.data.items || []) panel.append(el('p', `${event.action} · ${event.fromStatus || '-'} ← ${event.toStatus || '-'} · نسخه ${event.version} · ${new Date(event.createdAt).toLocaleString('fa-IR')}`));
+  parent.append(panel);
+}
+
 async function reviewPpap(view, siteId, item, decision) { const comment = prompt('توضیح بررسی (اختیاری)') || ''; const result = await api.reviewPpap(item._id, { expectedVersion: item.version, decision, comment }); if (!result.ok) return alert(`بررسی PPAP ناموفق: ${result.code}`); await refresh(view, siteId); }
 async function decideEcr(view, siteId, item, decision) { const comment = prompt('توضیح تصمیم (اختیاری)') || ''; const result = await api.decideEcr(item._id, { expectedVersion: item.version, decision, comment }); if (!result.ok) return alert(`تصمیم ECR ناموفق: ${result.code}`); await refresh(view, siteId); }
 const observer = new MutationObserver(mount); observer.observe(document.documentElement, { childList: true, subtree: true }); mount();
