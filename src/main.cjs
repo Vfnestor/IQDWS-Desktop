@@ -70,6 +70,7 @@ handle('iqdws:workforce-create', async input => ({ ok: true, data: await api('ap
 handle('iqdws:workforce-competency', async (id, input) => ({ ok: true, data: await api(`api/v1/workforce/${encodeURIComponent(id)}/competencies`, { method: 'POST', body: input, token: token() }) }));
 handle('iqdws:workforce-training', async (id, input) => ({ ok: true, data: await api(`api/v1/workforce/${encodeURIComponent(id)}/training`, { method: 'POST', body: input, token: token() }) }));
 handle('iqdws:workforce-history', async id => ({ ok: true, data: await api(`api/v1/workforce/${encodeURIComponent(id)}/history`, { token: token() }) }));
+handle('iqdws:workforce-assess-training', async (id, trainingId, input) => ({ ok: true, data: await api(`api/v1/workforce/${encodeURIComponent(id)}/training/${encodeURIComponent(trainingId)}/effectiveness`, { method: 'PATCH', body: input, token: token() }) }));
 handle('iqdws:ci-list', async query => ({ ok: true, data: await api(queryUrl('api/v1/continuous-improvement', query, ['siteId', 'status', 'limit']), { token: token() }) }));
 handle('iqdws:ci-create', async input => ({ ok: true, data: await api('api/v1/continuous-improvement', { method: 'POST', body: input, token: token() }) }));
 handle('iqdws:ci-review', async (id, input) => ({ ok: true, data: await api(`api/v1/continuous-improvement/${encodeURIComponent(id)}/review`, { method: 'POST', body: input, token: token() }) }));

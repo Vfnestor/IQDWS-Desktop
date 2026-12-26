@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('iqdwsDesktop', Object.freeze({
   addWorkforceCompetency: (id, input) => ipcRenderer.invoke('iqdws:workforce-competency', id, input),
   recordWorkforceTraining: (id, input) => ipcRenderer.invoke('iqdws:workforce-training', id, input),
   getWorkforceHistory: id => ipcRenderer.invoke('iqdws:workforce-history', id),
+  assessWorkforceTraining: (id, trainingId, input) => ipcRenderer.invoke('iqdws:workforce-assess-training', id, trainingId, input),
   listInitiatives: query => ipcRenderer.invoke('iqdws:ci-list', query),
   createInitiative: input => ipcRenderer.invoke('iqdws:ci-create', input),
   reviewInitiative: (id, input) => ipcRenderer.invoke('iqdws:ci-review', id, input),
