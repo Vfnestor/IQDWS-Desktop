@@ -21,5 +21,9 @@ contextBridge.exposeInMainWorld('iqdwsDesktop', Object.freeze({
   startInitiative: (id, input) => ipcRenderer.invoke('iqdws:ci-start', id, input),
   completeInitiative: (id, input) => ipcRenderer.invoke('iqdws:ci-complete', id, input),
   verifyInitiative: (id, input) => ipcRenderer.invoke('iqdws:ci-verify', id, input),
-  getInitiativeHistory: id => ipcRenderer.invoke('iqdws:ci-history', id)
+  getInitiativeHistory: id => ipcRenderer.invoke('iqdws:ci-history', id),
+  getSyncStatus: () => ipcRenderer.invoke('iqdws:sync-status'),
+  syncNow: () => ipcRenderer.invoke('iqdws:sync-now'),
+  retrySync: id => ipcRenderer.invoke('iqdws:sync-retry', id),
+  discardSync: id => ipcRenderer.invoke('iqdws:sync-discard', id)
 }));
