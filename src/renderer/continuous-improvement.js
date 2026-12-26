@@ -25,7 +25,7 @@
     const submit = el('button', 'ثبت پیشنهاد'); submit.type = 'submit'; form.append(submit);
     form.addEventListener('submit', async e => { e.preventDefault(); submit.disabled = true;
       const r = await api.createInitiative({ siteId: site, title: title.value.trim(), category: category.value.trim(), problem: problem.value.trim(), proposedSolution: solution.value.trim(), expectedBenefit: benefit.value.trim(), estimatedCost: Number(cost.value) });
-      submit.disabled = false; msg(form, r.ok ? 'پیشنهاد ثبت شد.' : `ثبت ناموفق: ${r.code}`, !r.ok); if (r.ok) await load();
+      submit.disabled = false; msg(form, r.ok ? 'پیشنهاد ثبت شد.' : r.queued ? 'عملیات در صف ذخیره شد و هنوز توسط سرور تأیید نشده است.' : `ثبت ناموفق: ${r.code}`, !r.ok && !r.queued); if (r.ok) await load();
     });
     view.append(form); await load();
     async function load() {

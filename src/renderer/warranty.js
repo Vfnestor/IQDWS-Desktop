@@ -11,7 +11,7 @@
     mileage.min='0';limit.min='0';form.append(button('ثبت درخواست گارانتی',async()=>{}));
     const submit=form.querySelector('button');submit.type='submit';form.onsubmit=async e=>{e.preventDefault();const user=window.iqdwsDesktopUser;if(!user?.organizationId)return msg(form,'سازمان کاربر مشخص نیست.',true);const site=document.querySelector('.scope input')?.value?.trim();if(!site)return msg(form,'شناسه سایت را در نوار بالای برنامه وارد کنید.',true);
       const r=await api.createWarranty({organizationId:user.organizationId,siteId:site,vin:vin.value,productCode:product.value,customerName:customer.value,purchaseDate:purchase.value,warrantyStartAt:start.value,warrantyEndAt:end.value,mileageAtClaim:Number(mileage.value),mileageLimit:limit.value===''?null:Number(limit.value),symptom:symptom.value});
-      msg(form,r.ok?'درخواست ثبت شد: '+r.data.claim.claimNo:'ثبت ناموفق: '+r.code,!r.ok);if(r.ok)load();
+      msg(form,r.ok?'درخواست ثبت شد: '+r.data.claim.claimNo:r.queued?'عملیات در صف ذخیره شد و هنوز توسط سرور تأیید نشده است.':'ثبت ناموفق: '+r.code,!r.ok&&!r.queued);if(r.ok)load();
     };
     view.append(form);await load();
     async function load(){view.querySelector('.warranty-list')?.remove();const site=document.querySelector('.scope input')?.value?.trim();const r=await api.listWarranty({siteId:site||undefined,limit:100});if(!r.ok)return msg(view,'دریافت درخواست‌ها ناموفق: '+r.code,true);
