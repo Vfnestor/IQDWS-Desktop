@@ -37,6 +37,8 @@ const statusLabel = value => ({
 })[value] || value || 'نامشخص';
 
 function mount() {
+  const grants = window.iqdwsDesktopUser?.moduleAccess;
+  if (Array.isArray(grants) && !grants.includes('fmea')) return;
   const nav = document.querySelector('.nav');
   const view = document.querySelector('#view');
   if (!nav || !view || nav.querySelector('[data-fmea]')) return;

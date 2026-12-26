@@ -6,7 +6,7 @@ const btn = (value, fn) => { const node = el('button', value); node.type = 'butt
 const input = (parent, label, type = 'text', value = '') => { const wrap = el('label', label), node = el('input'); node.type = type; node.value = value ?? ''; wrap.append(node); parent.append(wrap); return node; };
 const area = (parent, label, value = '') => { const wrap = el('label', label), node = el('textarea'); node.rows = 3; node.value = value ?? ''; wrap.append(node); parent.append(wrap); return node; };
 const notify = (parent, message, bad = false) => parent.append(el('p', message, bad ? 'error' : 'notice'));
-function mount() { const nav = document.querySelector('.nav'); if (!nav || nav.querySelector('[data-apqp]')) return; const node = btn('APQP / PPAP / تغییر مهندسی', page); node.dataset.apqp = '1'; nav.append(node); }
+function mount() { const grants = window.iqdwsDesktopUser?.moduleAccess; if (Array.isArray(grants) && !grants.includes('apqp')) return; const nav = document.querySelector('.nav'); if (!nav || nav.querySelector('[data-apqp]')) return; const node = btn('APQP / PPAP / تغییر مهندسی', page); node.dataset.apqp = '1'; nav.append(node); }
 async function page() {
   const view = document.querySelector('#view'); if (!view) return;
   view.replaceChildren(el('h2', 'APQP · PPAP · ECR'));

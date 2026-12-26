@@ -6,6 +6,7 @@ const btn=(t,fn)=>{const b=$('button',t);b.type='button';b.onclick=fn;return b;}
 const field=(p,label,type='text')=>{const l=$('label',label),i=$('input');i.type=type;l.append(i);p.append(l);return i;};
 const area=(p,label)=>{const l=$('label',label),i=$('textarea');i.rows=3;l.append(i);p.append(l);return i;};
 function mount(){
+ const grants=window.iqdwsDesktopUser?.moduleAccess;if(Array.isArray(grants)&&!grants.includes('supplier_audits'))return;
  const nav=document.querySelector('.nav'),view=document.querySelector('#view');
  if(!nav||!view||nav.querySelector('[data-supplier-audits]'))return;
  const b=btn('تأمین‌کنندگان و ممیزی',page);b.dataset.supplierAudits='1';nav.append(b);
